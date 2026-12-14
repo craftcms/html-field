@@ -336,8 +336,9 @@ abstract class HtmlField extends Field implements PreviewableFieldInterface
 
         foreach (Craft::$app->getVolumes()->getAllVolumes() as $volume) {
             $fs = $volume->getFs();
-            if ($fs->hasUrls && ($baseUrl = $fs->getRootUrl())) {
-                $baseUrls[] = $baseUrl;
+            if ($fs->hasUrls && $fs->getRootUrl()) {
+                // Include the volume's subpath, since asset folder paths are relative to it
+                $baseUrls[] = $volume->getRootUrl();
                 $siteIds[] = null;
                 $volumeIds[] = $volume->id;
             }
@@ -387,6 +388,11 @@ abstract class HtmlField extends Field implements PreviewableFieldInterface
                                 break;
                             }
                         } else {
+                            // The volume's root URL isn't an asset, and empty query params would match any asset
+                            if ($uri === '') {
+                                continue;
+                            }
+
                             // volume URL
                             $filename = basename($uri);
                             $folderPath = dirname($uri);
