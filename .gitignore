@@ -4,3 +4,5 @@
 *Thumbs.db
 /node_modules
 /vendor
+.env
+/.phpunit.cache
