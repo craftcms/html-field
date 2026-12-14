@@ -132,10 +132,11 @@ class HtmlFieldData extends Markup implements Htmlable
         {
             public function convert(ElementInterface $element): string
             {
-                $text = preg_replace('/\s+/u', ' ', ltrim($element->getValue(), "\n"));
-                if ($text === ' ') {
+                // Collapse whitespace other than nonbreaking spaces, like the default converter
+                $text = preg_replace('/[^\S\x{00A0}\x{2007}\x{202F}]+/u', ' ', ltrim($element->getValue(), "\n"));
+                if (preg_match('/^\s++\z/u', $text) === 1) {
                     $next = $element->getNext();
-                    if (! $next || $next->isBlock()) {
+                    if (! $next || $next->isBlock() || in_array($next->getTagName(), ['pre', 'table'], true)) {
                         return '';
                     }
                 }
