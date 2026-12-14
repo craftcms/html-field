@@ -9,6 +9,9 @@ namespace craft\htmlfield;
 
 use Craft;
 use DOMElement;
+use League\HTMLToMarkdown\Converter\ConverterInterface;
+use League\HTMLToMarkdown\ElementInterface;
+use League\HTMLToMarkdown\Environment;
 use League\HTMLToMarkdown\HtmlConverter;
 use Symfony\Component\DomCrawler\Crawler;
 use Twig\Markup;
@@ -115,11 +118,47 @@ class HtmlFieldData extends Markup
             $node->remove();
         }
 
-        $converter = new HtmlConverter([
+        $environment = Environment::createDefaultEnvironment([
             'strip_tags' => true,
             'strip_placeholder_links' => true,
             'hard_break' => true,
         ]);
+
+        // The default text and paragraph converters backslash-escape characters that have meaning in
+        // Markdown, such as `*` and `_`, and line-leading markers such as `1.` and `- `.
+        // Plain text is used outside Markdown, so convert both without escaping.
+        $environment->addConverter(new class() implements ConverterInterface {
+            public function convert(ElementInterface $element): string
+            {
+                $text = preg_replace('/\s+/u', ' ', ltrim($element->getValue(), "\n"));
+                if ($text === ' ') {
+                    $next = $element->getNext();
+                    if (!$next || $next->isBlock()) {
+                        return '';
+                    }
+                }
+                return htmlspecialchars($text, ENT_NOQUOTES, 'UTF-8');
+            }
+
+            public function getSupportedTags(): array
+            {
+                return ['#text'];
+            }
+        });
+        $environment->addConverter(new class() implements ConverterInterface {
+            public function convert(ElementInterface $element): string
+            {
+                $value = $element->getValue();
+                return trim($value) !== '' ? rtrim($value) . "\n\n" : '';
+            }
+
+            public function getSupportedTags(): array
+            {
+                return ['p'];
+            }
+        });
+
+        $converter = new HtmlConverter($environment);
 
         return html_entity_decode($converter->convert($body->html()));
     }
