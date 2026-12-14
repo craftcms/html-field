@@ -26,6 +26,7 @@ it('converts to plain text without Markdown escapes', function (string $html, st
     'entities' => ['<p>Foo &amp; Bar &lt;tag&gt;</p>', 'Foo & Bar <tag>'],
     'whitespace and empty paragraphs' => ['<p>a  <span>b</span>   </p><p>   </p><p>last</p>', "a b\n\nlast"],
     'nonbreaking spaces' => ["<p>10&nbsp;000 and 5\u{202F}%\n\tnext</p>", "10\u{00A0}000 and 5\u{202F}% next"],
+    'trailing nonbreaking spaces' => ['<p>Hello&nbsp;</p><p>&nbsp;<span></span></p><p>last</p>', "Hello\n\nlast"],
 ]);
 
 it('still escapes Markdown characters in Markdown', function () {

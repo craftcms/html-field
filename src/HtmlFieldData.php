@@ -153,9 +153,10 @@ class HtmlFieldData extends Markup implements Htmlable
         {
             public function convert(ElementInterface $element): string
             {
-                $value = $element->getValue();
+                // Trim trailing whitespace, including nonbreaking spaces, like the default converter
+                $value = preg_replace('/(?<!\s)\s++\z/u', '', $element->getValue());
 
-                return trim($value) !== '' ? rtrim($value)."\n\n" : '';
+                return $value !== '' ? $value."\n\n" : '';
             }
 
             public function getSupportedTags(): array
