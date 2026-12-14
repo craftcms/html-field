@@ -9,6 +9,8 @@ namespace craft\htmlfield;
 
 use Craft;
 use DOMElement;
+use League\HTMLToMarkdown\Converter\ConverterInterface;
+use League\HTMLToMarkdown\ElementInterface;
 use League\HTMLToMarkdown\HtmlConverter;
 use Symfony\Component\DomCrawler\Crawler;
 use Twig\Markup;
@@ -120,6 +122,43 @@ class HtmlFieldData extends Markup
             'strip_placeholder_links' => true,
             'hard_break' => true,
         ]);
+        $environment = $converter->getEnvironment();
+
+        // The default text and paragraph converters backslash-escape characters that have meaning in
+        // Markdown, such as `*` and `_`, and line-leading markers such as `1.` and `- `.
+        // Plain text is used outside Markdown, so convert both without escaping.
+        $environment->addConverter(new class() implements ConverterInterface {
+            public function convert(ElementInterface $element): string
+            {
+                // Collapse whitespace other than nonbreaking spaces, like the default converter
+                $text = preg_replace('/[^\S\x{00A0}\x{2007}\x{202F}]+/u', ' ', ltrim($element->getValue(), "\n"));
+                if (preg_match('/^\s++\z/u', $text) === 1) {
+                    $next = $element->getNext();
+                    if (!$next || $next->isBlock() || in_array($next->getTagName(), ['pre', 'table'], true)) {
+                        return '';
+                    }
+                }
+                return htmlspecialchars($text, ENT_NOQUOTES, 'UTF-8');
+            }
+
+            public function getSupportedTags(): array
+            {
+                return ['#text'];
+            }
+        });
+        $environment->addConverter(new class() implements ConverterInterface {
+            public function convert(ElementInterface $element): string
+            {
+                // Trim trailing whitespace, including nonbreaking spaces, like the default converter
+                $value = preg_replace('/(?<!\s)\s++\z/u', '', $element->getValue());
+                return $value !== '' ? $value . "\n\n" : '';
+            }
+
+            public function getSupportedTags(): array
+            {
+                return ['p'];
+            }
+        });
 
         return html_entity_decode($converter->convert($body->html()));
     }
