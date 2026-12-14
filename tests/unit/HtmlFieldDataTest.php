@@ -18,6 +18,8 @@ class HtmlFieldDataTest extends Unit
     {
         return [
             'asterisk' => ['<p>Expert*innen</p>', 'Expert*innen'],
+            'pipe with spaces' => ['<p>A | B</p>', 'A | B'],
+            'pipe without spaces' => ['<p>A|B</p>', 'A|B'],
             'underscores and brackets' => ['<p>snake_case_name, [note] see [1]</p>', 'snake_case_name, [note] see [1]'],
             'backslashes' => ['<p>C:\\path\\file and a\\*b</p>', 'C:\\path\\file and a\\*b'],
             'inside unwrapped inline elements' => [
