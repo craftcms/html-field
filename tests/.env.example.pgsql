@@ -1,6 +1,7 @@
 APP_ID=CraftCMS
 SECURITY_KEY=UPzGqJJMCTM4n07jkqaFNaVoof6j_Xgo
 
+CRAFT_DB_DRIVER=pgsql
 CRAFT_DB_DSN="pgsql:host=127.0.0.1;port=5432;dbname=craft_test"
 CRAFT_DB_USER=root
 CRAFT_DB_PASSWORD=
