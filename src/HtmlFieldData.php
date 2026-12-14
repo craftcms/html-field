@@ -11,7 +11,6 @@ use Craft;
 use DOMElement;
 use League\HTMLToMarkdown\Converter\ConverterInterface;
 use League\HTMLToMarkdown\ElementInterface;
-use League\HTMLToMarkdown\Environment;
 use League\HTMLToMarkdown\HtmlConverter;
 use Symfony\Component\DomCrawler\Crawler;
 use Twig\Markup;
@@ -118,11 +117,12 @@ class HtmlFieldData extends Markup
             $node->remove();
         }
 
-        $environment = Environment::createDefaultEnvironment([
+        $converter = new HtmlConverter([
             'strip_tags' => true,
             'strip_placeholder_links' => true,
             'hard_break' => true,
         ]);
+        $environment = $converter->getEnvironment();
 
         // The default text and paragraph converters backslash-escape characters that have meaning in
         // Markdown, such as `*` and `_`, and line-leading markers such as `1.` and `- `.
@@ -157,8 +157,6 @@ class HtmlFieldData extends Markup
                 return ['p'];
             }
         });
-
-        $converter = new HtmlConverter($environment);
 
         return html_entity_decode($converter->convert($body->html()));
     }

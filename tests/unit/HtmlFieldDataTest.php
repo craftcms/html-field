@@ -32,6 +32,7 @@ class HtmlFieldDataTest extends Unit
                 "# Hashtag\n\n1. Not a list\n\n- dash\n\n+ plus\n\n-- double",
             ],
             'list items' => ['<ul><li>one *a*</li><li>two_b</li></ul>', "- one *a*\n- two_b"],
+            'HTML5 elements' => ['<p>Find <mark>this*</mark> in <time>2026</time></p>', 'Find this* in 2026'],
             'entities' => ['<p>Foo &amp; Bar &lt;tag&gt;</p>', 'Foo & Bar <tag>'],
             'whitespace and empty paragraphs' => ['<p>a  <span>b</span>   </p><p>   </p><p>last</p>', "a b\n\nlast"],
         ];
