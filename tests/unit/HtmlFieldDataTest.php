@@ -35,6 +35,7 @@ class HtmlFieldDataTest extends Unit
             'HTML5 elements' => ['<p>Find <mark>this*</mark> in <time>2026</time></p>', 'Find this* in 2026'],
             'entities' => ['<p>Foo &amp; Bar &lt;tag&gt;</p>', 'Foo & Bar <tag>'],
             'whitespace and empty paragraphs' => ['<p>a  <span>b</span>   </p><p>   </p><p>last</p>', "a b\n\nlast"],
+            'nonbreaking spaces' => ["<p>10&nbsp;000 and 5\u{202F}%\n\tnext</p>", "10\u{00A0}000 and 5\u{202F}% next"],
         ];
     }
 
