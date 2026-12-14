@@ -434,6 +434,11 @@ abstract class HtmlField extends Field implements PreviewableFieldInterface, Tra
                                 break;
                             }
                         } else {
+                            // The volume's root URL isn't an asset, and empty query params would match any asset
+                            if ($uri === '') {
+                                continue;
+                            }
+
                             // volume URL
                             $filename = basename($uri);
                             $folderPath = dirname($uri);
