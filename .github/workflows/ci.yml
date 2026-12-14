@@ -32,7 +32,7 @@ jobs:
       - run: composer phpstan
   notify-slack:
     name: Notify Slack
-    needs: [ci, phpstan]
+    needs: [ci, phpstan, pint, tests]
     if: ${{ always() && github.event_name != 'pull_request' }}
     uses: craftcms/.github/.github/workflows/notify-slack.yml@v3
     with:
