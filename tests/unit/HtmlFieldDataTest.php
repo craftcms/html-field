@@ -11,6 +11,7 @@ class HtmlFieldDataTest extends Unit
     #[DataProvider('plainTextProvider')]
     public function testPlainTextHasNoMarkdownEscapes(string $html, string $expected): void
     {
+        self::assertSame($expected, HtmlFieldData::toPlainText($html));
         self::assertSame($expected, (new HtmlFieldData($html))->getPlainText());
     }
 
